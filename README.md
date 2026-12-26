@@ -24,7 +24,7 @@ The project uses a Bronze → Silver → Gold Lakehouse design in Databricks:
 - **Bronze:** Raw source tables are organized in `medicare_catalog.bronze`.
 - **Silver:** Beneficiary, inpatient, outpatient, unified claims, and provider label tables are cleaned, typed, deduplicated, and quality-checked.
 - **Gold:** Provider-level fraud features, analytics tables, model feature importance, batch predictions, and LLM-ready prompts are created for analysts and ML workflows.
-- **ML:** Random Forest classifiers are trained using provider fraud features, tracked in MLflow, and selected by ROC AUC.
+- **ML:** Random Forest classifiers are trained using provider fraud features, tracked in MLflow.
 - **MLOps:** The best model is registered in Databricks Model Registry with a `champion` alias and used by batch scoring and serving workflows.
 - **GenAI:** Provider risk context is written to `provider_fraud_ai_input` so analysts can test LLM explanations in Databricks Playground and explore AI application patterns with Databricks Agents.
   
@@ -33,7 +33,7 @@ The project uses a Bronze → Silver → Gold Lakehouse design in Databricks:
 - **Built an end-to-end Databricks Lakehouse solution using Bronze, Silver, and Gold layers.
 - **Engineered provider-level fraud indicators from Medicare claims and beneficiary datasets.
 - **Trained and evaluated Random Forest fraud detection models using MLflow.
-- **Achieved ROC-AUC of 0.93 on provider fraud classification.
+- **Tracked fraud detection models with MLflow, Model Registry, and batch scoring.
 - **Registered and governed production models using Databricks Model Registry.
 - **Deployed fraud scoring workflows using Databricks Model Serving.
 - **Generated analyst-ready fraud predictions and risk categories.
@@ -203,7 +203,7 @@ Run the notebooks in this order inside Databricks:
 4. `notebooks/09_model_training_experiments.py`
    - Trains Random Forest fraud models.
    - Logs parameters, metrics, signatures, and artifacts to MLflow.
-   - Selects the best run by ROC AUC.
+   - Selects the best run using the tracked MLflow metrics.
    - Registers the best model as `medicare_catalog.gold.medicare_provider_fraud_model`.
    - Assigns the registered model alias `champion`.
 
@@ -251,12 +251,12 @@ The modeling notebook trains Random Forest classifiers using provider-level feat
 Tracked MLflow assets include:
 
 - Model hyperparameters such as estimator count, max depth, class weighting, and model type
-- Evaluation metrics: accuracy, precision, recall, F1 score, and ROC AUC
+- Evaluation metrics: accuracy, precision, recall, and F1 score
 - Model signatures inferred from the training data
 - Input examples for reproducible serving
 - Feature importance outputs written to `medicare_catalog.gold.model_feature_importance`
 
-The best run is selected by ROC AUC and registered as:
+The selected run is registered as:
 
 ```text
 medicare_catalog.gold.medicare_provider_fraud_model
@@ -269,7 +269,7 @@ The registered version is tagged with project metadata and assigned the `champio
 The project uses Databricks Model Registry to promote the best model into a governed lifecycle. The production pattern is:
 
 1. Train candidate models in MLflow Experiments.
-2. Select the best run by ROC AUC.
+2. Select the run to promote using the tracked MLflow metrics.
 3. Register the model in Unity Catalog.
 4. Set the `champion` alias on the selected model version.
 5. Deploy the champion version to a Databricks Model Serving endpoint.
